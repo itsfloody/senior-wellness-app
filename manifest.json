@@ -1,0 +1,19 @@
+{
+  "name": "Move & Bloom",
+  "short_name": "Move & Bloom",
+  "description": "A gentle daily movement companion with Tai Chi, Yoga and Calisthenics",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#fdf6ec",
+  "theme_color": "#5c7a5c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%235c7a5c'/><text y='130' x='36' font-size='120'>🌿</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ],
+  "categories": ["health", "fitness", "lifestyle"],
+  "lang": "en-NZ"
+}

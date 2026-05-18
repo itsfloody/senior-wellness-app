@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes"/>
+<meta name="theme-color" content="#5c7a5c"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Move & Bloom"/>
+<link rel="manifest" href="manifest.json"/>
+<title>Move & Bloom</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --sage: #5c7a5c;
+    --sage-light: #7a9e7a;
+    --sage-pale: #d4e4d4;
+    --cream: #fdf6ec;
+    --warm-white: #fffdf9;
+    --amber: #d4874a;
+    --amber-light: #e8a870;
+    --text-dark: #2a3528;
+    --text-mid: #4a5e48;
+    --text-light: #7a8e78;
+    --radius: 20px;
+    --shadow: 0 4px 20px rgba(92,122,92,0.13);
+    --shadow-lg: 0 10px 36px rgba(92,122,92,0.2);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Nunito', sans-serif; background: var(--cream); color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+
+  /* ── HEADER — compact ── */
+  header {
+    background: linear-gradient(135deg, var(--sage) 0%, #4a6b4a 100%);
+    padding: 12px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 110px; height: 110px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .header-left { display: flex; align-items: center; gap: 8px; flex: 1; }
+  .header-icon { font-size: 1.6rem; line-height: 1; flex-shrink: 0; }
+  .header-titles { display: flex; flex-direction: column; }
+  header h1 {
+    font-family: 'Lora', serif;
+    font-size: 1.25rem;
+    color: #fff;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: 0.3px;
+  }
+  header p { color: rgba(255,255,255,0.75); font-size: 0.75rem; margin-top: 1px; }
+  .date-badge {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    border-radius: 20px;
+    padding: 3px 11px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+    flex-shrink: 0;
+  }
+
+  /* ── TABS ── */
+  .nav-tabs { display: flex; background: var(--warm-white); border-bottom: 2px solid var(--sage-pale); overflow-x: auto; scrollbar-width: none; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 12px rgba(92,122,92,0.1); }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 1; min-width: 80px; padding: 10px 8px; border: none; background: transparent; font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--text-light); cursor: pointer; transition: color 0.2s; position: relative; white-space: nowrap; }
+  .tab-btn .tab-icon { font-size: 1.2rem; display: block; margin-bottom: 1px; }
+  .tab-btn.active { color: var(--sage); }
+  .tab-btn.active::after { content: ''; position: absolute; bottom: -2px; left: 20%; right: 20%; height: 3px; background: var(--sage); border-radius: 3px 3px 0 0; }
+
+  /* ── MAIN ── */
+  main { padding: 16px 14px 90px; max-width: 600px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── WELCOME ── */
+  .welcome-card { background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%); border-radius: var(--radius); padding: 20px 20px; color: white; margin-bottom: 14px; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .welcome-card::before { content: '🌸'; position: absolute; right: 16px; top: 14px; font-size: 2.4rem; opacity: 0.25; }
+  .welcome-card h2 { font-family: 'Lora', serif; font-size: 1.35rem; margin-bottom: 5px; }
+  .welcome-card p { font-size: 0.9rem; opacity: 0.9; line-height: 1.45; }
+
+  /* ── STATS — compact horizontal row ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--warm-white);
+    border-radius: 14px;
+    padding: 9px 6px 8px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(92,122,92,0.07);
+  }
+  .stat-card .stat-icon { font-size: 1.1rem; line-height: 1; }
+  .stat-card .stat-val { font-size: 1.3rem; font-weight: 800; color: var(--sage); line-height: 1.1; margin-top: 2px; }
+  .stat-card .stat-lbl { font-size: 0.65rem; color: var(--text-light); margin-top: 2px; font-weight: 700; line-height: 1.1; }
+
+  /* ── SECTION TITLE ── */
+  .section-title { font-family: 'Lora', serif; font-size: 1.25rem; color: var(--text-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+
+  /* ── EXERCISE CARDS ── */
+  .exercise-list { display: flex; flex-direction: column; gap: 12px; }
+  .exercise-card { background: var(--warm-white); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); border: 2px solid transparent; transition: transform 0.2s; position: relative; overflow: hidden; }
+  .exercise-card:active { transform: scale(0.98); }
+  .exercise-card::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 5px; border-radius: 4px 0 0 4px; }
+  .exercise-card.tai-chi::before { background: linear-gradient(to bottom, #7eb8c9, #a8d4e0); }
+  .exercise-card.yoga::before   { background: linear-gradient(to bottom, #c9a0dc, #e0c4f0); }
+  .exercise-card.cali::before   { background: linear-gradient(to bottom, var(--amber), var(--amber-light)); }
+  .card-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .card-title-wrap { flex: 1; }
+  .exercise-emoji { font-size: 2rem; margin-bottom: 2px; }
+  .card-title { font-size: 1.08rem; font-weight: 800; color: var(--text-dark); line-height: 1.2; }
+  .card-subtitle { font-size: 0.78rem; color: var(--text-light); margin-top: 1px; font-weight: 600; }
+  .difficulty-badge { border-radius: 20px; padding: 3px 9px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+  .diff-gentle  { background: #d4efd4; color: #3a6e3a; }
+  .diff-moderate{ background: #fdefd4; color: #8c5a1a; }
+  .card-desc  { font-size: 0.88rem; color: var(--text-mid); line-height: 1.45; margin-bottom: 10px; }
+  .card-meta  { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .meta-chip  { background: var(--sage-pale); color: var(--text-mid); border-radius: 20px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; }
+  .card-buttons { display: flex; gap: 8px; }
+  .watch-btn { flex: 1; padding: 11px; background: transparent; color: var(--sage); border: 2px solid var(--sage); border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: background 0.2s; display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .watch-btn:active { background: var(--sage-pale); }
+  .start-btn  { flex: 1.5; padding: 11px; background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%); color: white; border: none; border-radius: 12px; font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 800; cursor: pointer; transition: opacity 0.2s; box-shadow: 0 4px 12px rgba(92,122,92,0.3); display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .start-btn:active { opacity: 0.88; }
+
+  /* ── VIDEO MODAL ── */
+  #video-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 300; align-items: center; justify-content: center; padding: 20px; }
+  #video-modal.active { display: flex; animation: fadeIn 0.2s ease; }
+  .video-modal-inner { background: #1a1f1a; border-radius: 22px; overflow: hidden; width: 100%; max-width: 500px; box-shadow: 0 24px 64px rgba(0,0,0,0.7); }
+  .video-modal-header { padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+  .video-modal-header h3 { color: white; font-family: 'Lora', serif; font-size: 1rem; line-height: 1.3; }
+  .video-close-btn { background: rgba(255,255,255,0.1); border: none; color: white; width: 34px; height: 34px; border-radius: 50%; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; background: #000; }
+  .video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+  .video-start-from-here { width: 100%; padding: 15px; background: linear-gradient(135deg, var(--sage) 0%, var(--sage-light) 100%); color: white; border: none; font-family: 'Nunito', sans-serif; font-size: 0.98rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* ── SESSION OVERLAY ── */
+  #session-overlay { display: none; position: fixed; inset: 0; background: rgba(42,53,40,0.93); z-index: 200; overflow-y: auto; }
+  #session-overlay.active { display: flex; flex-direction: column; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .session-container { max-width: 500px; margin: 0 auto; padding: 22px 18px 36px; width: 100%; min-height: 100vh; display: flex; flex-direction: column; }
+  .session-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .session-header h2 { color: white; font-family: 'Lora', serif; font-size: 1.2rem; }
+  .close-btn { background: rgba(255,255,255,0.15); border: none; color: white; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .step-progress { display: flex; gap: 5px; margin-bottom: 18px; }
+  .step-dot { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.18); transition: background 0.3s; }
+  .step-dot.done    { background: var(--sage-light); }
+  .step-dot.current { background: white; }
+
+  /* ── EXERCISE PANEL ── */
+  .exercise-panel { background: var(--warm-white); border-radius: 22px; padding: 22px 18px; flex: 1; display: flex; flex-direction: column; align-items: center; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .exercise-big-emoji { font-size: 3.4rem; margin-bottom: 8px; animation: breathe 4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  .exercise-panel h3  { font-family: 'Lora', serif; font-size: 1.35rem; color: var(--text-dark); margin-bottom: 3px; }
+  .ex-category        { font-size: 0.76rem; font-weight: 700; color: var(--sage); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .ex-instructions    { font-size: 0.93rem; color: var(--text-mid); line-height: 1.55; margin-bottom: 14px; }
+
+  /* ── SPEECH STATUS BAR ── */
+  .speech-bar { display: flex; align-items: center; gap: 9px; background: var(--sage-pale); border-radius: 10px; padding: 7px 12px; margin-bottom: 14px; width: 100%; }
+  .speech-waves { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+  .speech-wave  { width: 3px; border-radius: 3px; background: var(--sage); height: 6px; }
+  .speech-bar.speaking .speech-wave { animation: wave 0.7s ease-in-out infinite; }
+  .speech-bar.speaking .speech-wave:nth-child(1) { height: 7px;  animation-delay: 0s;    }
+  .speech-bar.speaking .speech-wave:nth-child(2) { height: 13px; animation-delay: 0.12s; }
+  .speech-bar.speaking .speech-wave:nth-child(3) { height: 9px;  animation-delay: 0.24s; }
+  .speech-bar.speaking .speech-wave:nth-child(4) { height: 15px; animation-delay: 0.08s; }
+  .speech-bar.speaking .speech-wave:nth-child(5) { height: 7px;  animation-delay: 0.2s;  }
+  @keyframes wave { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.3); } }
+  .speech-bar.loading .speech-wave { animation: wavePulse 1s ease-in-out infinite; }
+  @keyframes wavePulse { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
+  .speech-label { font-size: 0.79rem; color: var(--text-mid); font-weight: 600; }
+
+  /* ── COUNTDOWN RING ── */
+  .countdown-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 18px; }
+  .countdown-wrap svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .countdown-wrap svg circle { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+  .ring-bg { stroke: var(--sage-pale); }
+  .ring-fg { stroke: var(--sage); }
+  .countdown-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .countdown-num { font-size: 2.4rem; font-weight: 800; color: var(--text-dark); line-height: 1; }
+  .countdown-lbl { font-size: 0.7rem; color: var(--text-light); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* ── SESSION CONTROLS ── */
+  .session-controls { display: flex; gap: 10px; margin-top: auto; padding-top: 16px; }
+  .ctrl-btn { flex: 1; padding: 15px; border: none; border-radius: 14px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 800; cursor: pointer; transition: opacity 0.2s; }
+  .ctrl-btn:active { opacity: 0.8; }
+  .btn-pause { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-next  { background: linear-gradient(135deg, var(--amber) 0%, var(--amber-light) 100%); color: white; box-shadow: 0 4px 14px rgba(212,135,74,0.38); }
+  .btn-speak { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); flex: 0.55; font-size: 1.2rem; }
+
+  /* ── COMPLETE PANEL ── */
+  .complete-panel { background: linear-gradient(135deg, var(--sage) 0%, #4a6b4a 100%); border-radius: 22px; padding: 36px 22px; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4); color: white; }
+  .complete-panel .complete-icon { font-size: 4.5rem; margin-bottom: 14px; }
+  .complete-panel h3 { font-family: 'Lora', serif; font-size: 1.7rem; margin-bottom: 7px; }
+  .complete-panel p  { opacity: 0.85; font-size: 0.97rem; margin-bottom: 22px; line-height: 1.5; }
+  .complete-stats    { display: flex; gap: 12px; margin-bottom: 24px; }
+  .c-stat { background: rgba(255,255,255,0.15); border-radius: 12px; padding: 12px 16px; flex: 1; }
+  .c-stat .c-val { font-size: 1.5rem; font-weight: 800; }
+  .c-stat .c-lbl { font-size: 0.74rem; opacity: 0.8; margin-top: 2px; }
+  .done-btn { background: white; color: var(--sage); border: none; border-radius: 14px; padding: 14px 36px; font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 800; cursor: pointer; }
+
+  /* ── LOG ── */
+  .log-empty { text-align: center; padding: 44px 20px; color: var(--text-light); }
+  .log-empty .log-empty-icon { font-size: 2.8rem; margin-bottom: 10px; }
+  .log-list  { display: flex; flex-direction: column; gap: 10px; }
+  .log-item  { background: var(--warm-white); border-radius: 14px; padding: 13px 16px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 12px; }
+  .log-icon  { font-size: 1.6rem; }
+  .log-info  { flex: 1; }
+  .log-name  { font-weight: 800; color: var(--text-dark); font-size: 0.92rem; }
+  .log-date  { font-size: 0.76rem; color: var(--text-light); margin-top: 1px; }
+  .log-dur   { background: var(--sage-pale); color: var(--sage); border-radius: 20px; padding: 3px 11px; font-size: 0.78rem; font-weight: 700; }
+
+  /* ── TIPS ── */
+  .tips-list { display: flex; flex-direction: column; gap: 10px; }
+  .tip-card  { background: var(--warm-white); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); display: flex; gap: 12px; align-items: flex-start; }
+  .tip-icon  { font-size: 1.8rem; flex-shrink: 0; }
+  .tip-text h4 { font-weight: 800; color: var(--text-dark); margin-bottom: 3px; font-size: 0.95rem; }
+  .tip-text p  { font-size: 0.86rem; color: var(--text-mid); line-height: 1.45; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--sage-pale); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ── COMPACT HEADER ── -->
+<header>
+  <div class="header-left">
+    <span class="header-icon">🌿</span>
+    <div class="header-titles">
+      <h1>Move &amp; Bloom</h1>
+      <p>Your gentle daily movement companion</p>
+    </div>
+  </div>
+  <div class="date-badge" id="date-badge"></div>
+</header>
+
+<nav class="nav-tabs">
+  <button class="tab-btn active" onclick="showTab('home')"   id="tab-home">  <span class="tab-icon">🏡</span>Home</button>
+  <button class="tab-btn"        onclick="showTab('taichi')" id="tab-taichi"><span class="tab-icon">🌊</span>Tai Chi</button>
+  <button class="tab-btn"        onclick="showTab('yoga')"   id="tab-yoga">  <span class="tab-icon">🧘</span>Yoga</button>
+  <button class="tab-btn"        onclick="showTab('cali')"   id="tab-cali">  <span class="tab-icon">💪</span>Move</button>
+  <button class="tab-btn"        onclick="showTab('log')"    id="tab-log">   <span class="tab-icon">📋</span>Log</button>
+</nav>
+
+<main>
+  <!-- HOME -->
+  <div class="section active" id="section-home">
+    <div class="welcome-card">
+      <h2 id="greeting-text">Good morning! 🌸</h2>
+      <p>Every gentle step you take is a gift to your body. Let's move together today.</p>
+    </div>
+
+    <!-- COMPACT STAT ROW -->
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-icon">🏅</div><div class="stat-val" id="stat-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+      <div class="stat-card"><div class="stat-icon">⏱️</div><div class="stat-val" id="stat-minutes">0</div><div class="stat-lbl">Minutes</div></div>
+      <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="stat-streak">0</div><div class="stat-lbl">Streak</div></div>
+      <div class="stat-card"><div class="stat-icon">🌺</div><div class="stat-val" id="stat-week">0</div><div class="stat-lbl">This&nbsp;Week</div></div>
+    </div>
+
+    <div class="section-title">✨ Today's Suggestion</div>
+    <div class="exercise-list" id="suggestion-list"></div>
+    <div class="section-title" style="margin-top:20px">🌿 Wellness Tips</div>
+    <div class="tips-list">
+      <div class="tip-card"><div class="tip-icon">💧</div><div class="tip-text"><h4>Stay Hydrated</h4><p>Sip water before, during and after every session. Your joints and muscles will thank you!</p></div></div>
+      <div class="tip-card"><div class="tip-icon">👟</div><div class="tip-text"><h4>Comfortable Footwear</h4><p>Flat, non-slip shoes or bare feet on a yoga mat are perfect for these exercises.</p></div></div>
+      <div class="tip-card"><div class="tip-icon">🪑</div><div class="tip-text"><h4>Chair is Your Friend</h4><p>Keep a sturdy chair nearby for balance support. It's smart, not a shortcut!</p></div></div>
+    </div>
+  </div>
+
+  <div class="section" id="section-taichi"><div class="section-title">🌊 Tai Chi for Beginners</div><div class="exercise-list" id="taichi-list"></div></div>
+  <div class="section" id="section-yoga">  <div class="section-title">🧘 Gentle Yoga</div>            <div class="exercise-list" id="yoga-list"></div></div>
+  <div class="section" id="section-cali">  <div class="section-title">💪 Gentle Movement</div>        <div class="exercise-list" id="cali-list"></div></div>
+  <div class="section" id="section-log">   <div class="section-title">📋 Your Activity Log</div>      <div id="log-content"></div></div>
+</main>
+
+<!-- VIDEO MODAL -->
+<div id="video-modal">
+  <div class="video-modal-inner">
+    <div class="video-modal-header">
+      <h3 id="video-title">How to do this exercise</h3>
+      <button class="video-close-btn" onclick="closeVideo()">✕</button>
+    </div>
+    <div class="video-wrapper">
+      <iframe id="video-iframe" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+    </div>
+    <button class="video-start-from-here" id="video-start-btn">▶&nbsp; I'm Ready — Start the Exercise</button>
+  </div>
+</div>
+
+<!-- SESSION OVERLAY -->
+<div id="session-overlay">
+  <div class="session-container">
+    <div class="session-header">
+      <h2 id="session-title">Exercise Session</h2>
+      <button class="close-btn" onclick="closeSession()">✕</button>
+    </div>
+    <div class="step-progress" id="step-progress"></div>
+    <div id="session-content" style="display:flex;flex-direction:column;flex:1;"></div>
+    <div class="session-controls" id="session-controls">
+      <button class="ctrl-btn btn-speak" onclick="speakCurrentManual()" title="Read aloud">🔊</button>
+      <button class="ctrl-btn btn-pause" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+      <button class="ctrl-btn btn-next"  id="btn-next"  onclick="nextStep()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ──────────────────────────────────────────────────────────────────
+// Point this at your server.js instance, e.g. 'https://your-domain.com'
+// Leave as empty string to use the fallback scripts only (no server required).
+const API_BASE = '';   // e.g. 'http://localhost:3001'
+
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const exercises = {
+  taichi: [
+    {
+      id:'tc1', emoji:'🌊', name:'Wave Hands Like Clouds', category:'Tai Chi',
+      difficulty:'gentle', duration:8, calories:20, youtubeId:'2YqQJ9mMhis',
+      desc:'A flowing side-to-side hand movement that improves balance and calms the mind.',
+      steps:[
+        {title:'Stand Tall',           duration:15, instruction:'Stand with feet shoulder-width apart, knees very slightly bent. Let your arms hang naturally. Take three slow, deep breaths and feel your feet connected to the ground.'},
+        {title:'Raise Your Arms',      duration:20, instruction:'Slowly raise both arms to chest height, palms facing down, as if resting on a gentle cloud. Keep shoulders relaxed — no tension at all.'},
+        {title:'Wave Right',           duration:25, instruction:'Shift your weight gently to your right foot. Bring your right hand up to face height while your left hand lowers to hip height. Your hands move like two clouds passing each other.'},
+        {title:'Wave Left',            duration:25, instruction:'Now shift weight to the left. Your left hand rises to face height, right hand lowers. Let your eyes follow your upper hand gently. Breathe slowly in and out.'},
+        {title:'Flowing Repetitions',  duration:60, instruction:'Continue waving side to side in a slow, continuous rhythm. Imagine moving through warm, gentle water. There is no rush. Each wave is its own moment of peace.'},
+        {title:'Closing',              duration:15, instruction:'Bring both hands to centre, lower them slowly to your sides, and take three deep breaths. Notice how calm and centred you feel. Wonderful work!'}
+      ]
+    },
+    {
+      id:'tc2', emoji:'🦢', name:'White Crane Spreads Wings', category:'Tai Chi',
+      difficulty:'gentle', duration:7, calories:18, youtubeId:'6UyF25uXn44',
+      desc:'A graceful opening movement to improve posture and gentle shoulder mobility.',
+      steps:[
+        {title:'Starting Position', duration:15, instruction:'Stand tall with feet together. Imagine a golden thread pulling the very top of your head upward. Your spine feels long and light.'},
+        {title:'Cross Your Arms',   duration:20, instruction:'Slowly bring both arms up and cross them loosely in front of your chest, like you are giving yourself a gentle hug. Breathe in as you do this.'},
+        {title:'Spread Your Wings', duration:30, instruction:'As you breathe out, slowly open your arms wide to your sides, like a beautiful crane spreading its wings. Your right hand rises slightly, left hand lowers. Feel the gentle stretch across your chest.'},
+        {title:'Hold and Breathe',  duration:20, instruction:'Hold this open position and take a slow breath in. Feel how open and expanded your chest feels. This is wonderful for your posture and your breathing.'},
+        {title:'Repeat the Flow',   duration:50, instruction:'Bring arms back to crossing position, then spread them open again. Do this four more times, always matching movement with breath. In to cross, out to open.'},
+        {title:'Return to Centre',  duration:15, instruction:'Lower your arms slowly and rest your hands by your sides. Roll your shoulders back gently once, and enjoy the sense of openness in your chest.'}
+      ]
+    },
+    {
+      id:'tc3', emoji:'🌿', name:'Brush Knee and Push', category:'Tai Chi',
+      difficulty:'moderate', duration:10, calories:25, youtubeId:'hCdLWzZCSaw',
+      desc:'A classic tai chi step that gently works your legs, arms and coordination together.',
+      steps:[
+        {title:'Feet Ready',         duration:15, instruction:'Stand with feet shoulder-width apart. We will step forward gently, so make sure you have clear space in front. Keep a chair nearby if you want extra balance support.'},
+        {title:'Step and Brush',     duration:30, instruction:'Take a small step forward with your left foot. As you step, sweep your left hand down and across — gently brushing your left knee — and bring it to rest by your hip.'},
+        {title:'Push Forward',       duration:30, instruction:'As your weight moves forward onto your left foot, push your right hand forward at chest height, palm facing out — like gently pushing a door. Breathe out as you push.'},
+        {title:'Return and Repeat',  duration:40, instruction:'Bring your weight back, foot back. Now try the other side — step with the right foot, brush the right knee, and push with the left hand.'},
+        {title:'Flow Together',      duration:60, instruction:'Now alternate smoothly — left step and brush, then right step and brush. Let movements flow like water. Slow is perfect. Your body is learning something wonderful.'},
+        {title:'Finish with Stillness',duration:15,instruction:'Step both feet together. Stand quietly for a moment. Feel any warmth in your legs and arms. That was real tai chi!'}
+      ]
+    },
+    {
+      id:'tc4', emoji:'🐓', name:'Golden Rooster Stands on One Leg', category:'Tai Chi',
+      difficulty:'gentle', duration:8, calories:20, youtubeId:'OaCYJsRg0ws',
+      desc:'A beautifully named tai chi balance pose that gently strengthens each leg and sharpens your focus.',
+      steps:[
+        {title:'Find Your Space',       duration:15, instruction:'Stand tall with feet shoulder-width apart and a sturdy chair within reach at your side. This move asks you to lift one leg, but the chair is always there. Take a slow, grounding breath before we begin.'},
+        {title:'Root Your Left Foot',   duration:20, instruction:'Press your left foot firmly into the floor and feel all your weight settle evenly through it. Soften your standing knee very slightly — never lock it straight. Imagine roots growing down from your foot.'},
+        {title:'Raise Your Right Knee', duration:30, instruction:'Slowly lift your right knee up to about hip height, if that feels comfortable, otherwise just a comfortable lift. At the same time, raise your right hand upward alongside your ear, palm facing forward. Hold steady and breathe.'},
+        {title:'Hold Like a Rooster',   duration:25, instruction:'Stay balanced for a few breaths. Your raised arm and knee mirror each other — like a proud, calm rooster standing still. Your gaze rests softly forward. Use the chair lightly if you need it. That is perfectly fine.'},
+        {title:'Switch Sides',          duration:45, instruction:'Slowly lower your right foot and right arm at the same time. Pause for a breath, then shift your weight to your right foot and repeat — lift your left knee and raise your left arm. Notice how each side feels different. That is normal and interesting.'},
+        {title:'Return to Stillness',   duration:15, instruction:'Lower gently and bring both feet to the floor. Stand quietly for a moment with your hands resting at your sides. You have just done something wonderful for your balance, your legs, and your mind. Lovely work.'}
+      ]
+    }
+  ],
+  yoga: [
+    {
+      id:'y1', emoji:'🌅', name:'Mountain to Forward Fold', category:'Yoga',
+      difficulty:'gentle', duration:8, calories:15, youtubeId:'DQgDY3CfSeo',
+      desc:'A beautiful standing flow that gently stretches your back and hamstrings.',
+      steps:[
+        {title:'Mountain Pose',       duration:20, instruction:'Stand tall with feet hip-width apart, arms at your sides. Press all four corners of your feet into the floor. Breathe in deeply and feel yourself grow tall like a mountain. Steady, strong, peaceful.'},
+        {title:'Arms Reach Up',       duration:20, instruction:'As you breathe in, sweep both arms out to the sides and all the way up overhead. Your fingertips reach toward the sky. Look up gently if comfortable for your neck.'},
+        {title:'Fold Forward Slowly', duration:25, instruction:'As you breathe out, bend forward from your hips — not your waist. Let your arms hang. If hands do not reach the floor, that is perfectly fine. Rest them on your thighs or shins.'},
+        {title:'Hang and Breathe',    duration:30, instruction:'Let your upper body hang heavy like a rag doll. Your back is getting a wonderful gentle stretch. Take two or three slow, deep breaths here.'},
+        {title:'Half Lift',           duration:20, instruction:'Breathe in and lift your chest halfway, making your back flat like a table. Place hands on shins. This gently strengthens your back. Hold for one breath.'},
+        {title:'Rise Back Up',        duration:20, instruction:'Breathe in and slowly rise all the way back up. Let your arms sweep out and up. Breathe out as you bring them back to your sides. Notice the warmth in your back.'}
+      ]
+    },
+    {
+      id:'y2', emoji:'🦁', name:'Cat-Cow Stretch', category:'Yoga',
+      difficulty:'gentle', duration:8, calories:12, youtubeId:'FiwWmUaAI48',
+      desc:'A wonderful floor exercise to gently mobilise your spine. Perfect for morning stiffness.',
+      steps:[
+        {title:'Get on All Fours',    duration:20, instruction:'Come down to your hands and knees on your mat or a soft carpet. Wrists are under shoulders, knees are under hips. Your back is flat and neutral. This is your starting position.'},
+        {title:'Cow Pose',            duration:25, instruction:'Breathe in slowly. Let your belly drop toward the floor, your tailbone lifts, and your head and chest gently rise. Your back makes a gentle U shape. Feel the lovely stretch along your tummy.'},
+        {title:'Cat Pose',            duration:25, instruction:'Breathe out slowly. Round your back up toward the ceiling like a startled cat. Tuck your chin to your chest and tuck your tailbone under. Feel your whole spine stretching beautifully.'},
+        {title:'Flow Between Both',   duration:60, instruction:'Now flow between Cow and Cat with your breath. Breathe in — Cow. Breathe out — Cat. Do this eight times, very slowly. This is like a gentle massage for your whole spine.'},
+        {title:"Child's Rest Pose",   duration:30, instruction:"Sit your bottom back toward your heels, arms stretched forward, forehead resting down. Stay here for three long, slow breaths. You have more than earned this rest."},
+        {title:'Slowly Sit Up',       duration:15, instruction:'Slowly walk your hands back and sit upright. Roll your shoulders back gently. Take one big breath in and out. Your spine feels absolutely wonderful.'}
+      ]
+    },
+    {
+      id:'y3', emoji:'⚖️', name:'Tree Pose (with Chair)', category:'Yoga',
+      difficulty:'gentle', duration:7, calories:14, youtubeId:'80ZuSjup7D8',
+      desc:'A gentle balance pose that builds leg strength and confidence. Chair support included!',
+      steps:[
+        {title:'Set Up',              duration:15, instruction:"Place a sturdy chair to your right side, within arm's reach. Stand tall next to it. We will balance on one leg, but the chair is always there — using it is smart, not cheating!"},
+        {title:'Ground Your Left Foot',duration:20,instruction:'Press your left foot firmly into the floor. Feel all your weight and strength in that foot. Lightly hold the chair back with your right hand.'},
+        {title:'Lift Your Right Foot', duration:30,instruction:"Gently lift your right foot and rest it on the inside of your left ankle or calf — never on the knee. If it feels wobbly, keep your toes on the floor as a kickstand. That's perfectly fine!"},
+        {title:'Grow Your Tree',       duration:35,instruction:'If you feel steady, bring your left hand to your heart. Your standing leg is your tree trunk — strong roots going deep into the earth. Trees sway gently — wobbling is okay!'},
+        {title:'Switch Sides',         duration:45,instruction:'Lower your foot gently. Move the chair to your left. Now ground your right foot and repeat on the other side. Notice the difference between both sides — that is completely normal.'},
+        {title:'Both Feet Down',       duration:15,instruction:'Bring both feet to the floor and stand quietly. Wonderful — that was great for your balance, which keeps you safe every single day.'}
+      ]
+    },
+    {
+      id:'y4', emoji:'🪑', name:'Full Chair Yoga Session', category:'Yoga',
+      difficulty:'gentle', duration:20, calories:35, youtubeId:'7yjPnhRbcV0',
+      desc:'A complete seated yoga practice done entirely in your chair — no floor work needed. Perfect for any day.',
+      steps:[
+        {title:'Settle Into Your Chair', duration:20, instruction:'Sit tall near the front edge of a sturdy chair with both feet flat on the floor, hip-width apart. Rest your hands gently on your thighs. Close your eyes if you like. Take three slow, deep breaths and let your shoulders drop away from your ears.'},
+        {title:'Neck Rolls',             duration:30, instruction:'Very slowly drop your right ear toward your right shoulder. Hold for two breaths, feeling a gentle stretch along the left side of your neck. Then slowly roll your chin to your chest and over to the left side. Do this twice each way. Never roll your head backward — only side to side and forward.'},
+        {title:'Shoulder Circles',       duration:30, instruction:'Lift both shoulders up toward your ears, then roll them back and down in a slow, smooth circle. Do this four times. Then reverse — roll them forward four times. Feel any tension melting away. Your shoulders carry a lot — this is their reward.'},
+        {title:'Seated Cat-Cow',         duration:40, instruction:'Place both hands on your knees. As you breathe in, gently arch your back and lift your chest — Cow. As you breathe out, round your spine and drop your chin toward your chest — Cat. Flow between the two six times with your breath. Feel your whole spine waking up beautifully.'},
+        {title:'Seated Forward Fold',    duration:35, instruction:'Breathe in and sit tall. As you breathe out, hinge forward from your hips and let your hands slide down your shins or rest on the floor. Let your head hang gently. Hold for three slow breaths. This is a wonderful stretch for your lower back and the backs of your legs.'},
+        {title:'Seated Twist',           duration:40, instruction:'Sit tall and place your right hand on your left knee. Breathe in to grow tall, then breathe out and gently twist to the left, looking over your left shoulder. Hold for two breaths. Come back to centre slowly and repeat to the right side. Twists are like a gentle massage for your spine and tummy.'},
+        {title:'Ankle and Wrist Rolls',  duration:30, instruction:'Lift your right foot slightly off the floor and circle your ankle five times one way, then five times the other. Lower it and repeat with the left foot. Then hold your hands out in front and circle your wrists five times each way. These keep your joints happy and circulation flowing.'},
+        {title:'Seated Warrior Arms',    duration:30, instruction:'Sit tall and stretch both arms out to your sides at shoulder height, palms facing down. Take a breath in. Now breathe out and reach your right arm forward and your left arm back, as if you are pulling a bow. Hold for a breath, then switch. This gently opens your chest and strengthens your arms.'},
+        {title:'Closing Breath',         duration:25, instruction:'Rest your hands on your thighs, palms facing up. Close your eyes. Take five slow, deep breaths — breathing in for four counts and out for six. With each breath out, let your body feel a little heavier and more at peace. You have just given your whole body a beautiful gift.'}
+      ]
+    }
+  ],
+  cali: [
+    {
+      id:'c1', emoji:'🪑', name:'Chair Sit to Stand', category:'Gentle Movement',
+      difficulty:'gentle', duration:7, calories:22, youtubeId:'q5EcWFP_1Rg',
+      desc:'The most important daily exercise for seniors. Builds leg strength and everyday confidence.',
+      steps:[
+        {title:'Prepare Your Chair', duration:15, instruction:"Place a sturdy chair with its back against a wall so it cannot slide. Sit in the middle of the seat. Your feet are flat on the floor, hip-width apart."},
+        {title:'Lean Forward',       duration:20, instruction:"Lean your upper body slightly forward from your hips — like peeking over a fence. This is called 'nose over toes' — it uses your legs more and your knees less."},
+        {title:'Stand Up Slowly',    duration:20, instruction:'Push through your feet and rise to standing. Use your arms only if you need them. Stand tall at the top — feel how strong you are!'},
+        {title:'Sit Back Down',      duration:20, instruction:'Lean forward slightly, bend your knees, and lower yourself back slowly. Slow is strong! Aim to lower gently — not plop. This controls gravity with your muscles.'},
+        {title:'Repeat 8 Times',     duration:80, instruction:'Continue standing and sitting at a comfortable pace. Try for 8 repetitions. Rest whenever you need to. Each repetition makes your legs stronger and reduces your risk of falls.'},
+        {title:'Final Stand',        duration:15, instruction:'Stand up one last time and stay standing. Roll your shoulders back, stand tall. Notice the warmth and strength in your thighs. Those are your muscles growing stronger. Wonderful!'}
+      ]
+    },
+    {
+      id:'c2', emoji:'🦶', name:'Heel and Toe Raises', category:'Gentle Movement',
+      difficulty:'gentle', duration:6, calories:18, youtubeId:'1G3YkszbWnI',
+      desc:'Gentle ankle exercises that improve circulation and prevent swelling in the legs.',
+      steps:[
+        {title:'Standing Ready',    duration:15, instruction:"Stand behind your sturdy chair with both hands lightly resting on the back. Feet are hip-width apart. We're going to gently pump your ankles to keep them strong and healthy."},
+        {title:'Heel Raises',       duration:30, instruction:'Rise up onto your tiptoes — both feet at once. Hold for two seconds at the top, then lower slowly. This works your calf muscles and improves your tiptoe balance.'},
+        {title:'Repeat Heel Raises',duration:40, instruction:'Do 10 heel raises at a gentle rhythm. Up, hold, down slowly. These little pumps are like a second heart for your legs — they push blood all the way back up.'},
+        {title:'Toe Raises',        duration:30, instruction:'Now the opposite — lift your toes and the front of your feet up, rocking back onto your heels. Hold for two seconds, then lower. This works the muscles along your shins.'},
+        {title:'Repeat Toe Raises', duration:40, instruction:'Do 10 toe raises. Together with heel raises they strengthen all around your ankles — very helpful for walking on uneven ground.'},
+        {title:'Ankle Circles',     duration:30, instruction:'Lift one foot slightly and gently circle your ankle 5 times one way, then 5 times the other. Then switch feet. Your ankles are saying a very big thank you.'}
+      ]
+    },
+    {
+      id:'c3', emoji:'🙌', name:'Wall Push-Ups', category:'Gentle Movement',
+      difficulty:'moderate', duration:8, calories:28, youtubeId:'lIRpibTFB9I',
+      desc:'Standing push-ups against the wall that build upper body strength safely.',
+      steps:[
+        {title:'Face the Wall',      duration:15, instruction:"Stand about arm's length from a solid wall. Place both hands flat on the wall at shoulder height and width. Your fingers point upward. Your body is straight from head to heels."},
+        {title:'Lean In Slowly',     duration:25, instruction:"Bend your elbows and slowly lean your body toward the wall. Your chest moves toward the wall, elbows bend out to the sides. Keep your body straight — don't let your bottom stick out."},
+        {title:'Hold a Moment',      duration:15, instruction:'When your nose is close to the wall, hold for just a moment. Feel the muscles working across your chest, shoulders and the backs of your arms. Your body weight is doing all the work!'},
+        {title:'Push Back',          duration:20, instruction:'Breathe out and push both hands into the wall, straightening your arms to return to start. Push with control — do not snap your elbows. Lovely and strong.'},
+        {title:'Do 10 Repetitions',  duration:80, instruction:'Complete 10 wall push-ups at a slow, controlled pace. In to the wall, hold, out. These build the same muscles as a floor push-up, but much more safely and comfortably.'},
+        {title:'Final Stretch',      duration:20, instruction:"Step away from the wall. Roll your shoulders forward and back gently three times. Then reach one arm across your chest, hold for ten seconds, and switch. Your shoulders deserve this stretch."}
+      ]
+    },
+    
+    {
+      id:'c4', emoji:'🧍', name:'Standing Side Leg Raises', category:'Gentle Movement',
+      difficulty:'gentle', duration:7, calories:20, youtubeId:'bgI5ApSDg1w',
+      desc:'Gentle hip strengtheners that improve balance and make everyday walking easier.',
+      steps:[
+        {title:'Chair Support Ready', duration:15, instruction:'Stand behind your chair, both hands on the back for light support. Feet hip-width apart. We are going to lift each leg to the side to strengthen your hips, which are crucial for walking.'},
+        {title:'Right Leg Raises',    duration:35, instruction:'Keeping your right leg straight, lift it out to the right — just 30 to 45 centimetres is plenty. Hold a second, then lower slowly. Keep upright. The height does not matter. Control does.'},
+        {title:'Repeat Right Side',   duration:40, instruction:'Continue right leg raises — aim for 10 repetitions. Lift, hold, lower slowly. This hip muscle keeps you stable when you step up a kerb or walk on uneven ground.'},
+        {title:'Left Leg Raises',     duration:35, instruction:'Now the left side. Lift your left leg out to the left, hold, lower slowly. Keep your standing leg slightly bent — never lock your knee. Your chair is there anytime.'},
+        {title:'Repeat Left Side',    duration:40, instruction:"Do 10 repetitions on the left. By the end you may feel a warm ache in the outer hip — that's the muscle working. That is a very good feeling!"},
+        {title:'Hip Circles to Finish',duration:20,instruction:"Stand on both feet. Very gently circle your hips in one direction five times, then the other — like a very slow, gentle hula hoop. Then stand still and take three deep breaths. Excellent work today."}
+      ]
+    }
+  ]
+};
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let activityLog    = JSON.parse(localStorage.getItem('mb_log') || '[]');
+let currentEx      = null;
+let currentStepIdx = 0;
+let countdown      = 0;
+let timerInterval  = null;
+let paused         = false;
+let sessionStart   = null;
+// Per-session scripts fetched in one batch: string[] | null
+let sessionScripts = null;
+const CIRC = 2 * Math.PI * 54;
+
+// ─── SERVER-SIDE AI (one call per session) ───────────────────────────────────
+async function fetchSessionScripts(exercise) {
+  if (!API_BASE) return null;   // no server configured — use fallback text
+  try {
+    const res = await fetch(`${API_BASE}/api/coaching`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        exerciseName: exercise.name,
+        category:     exercise.category,
+        steps:        exercise.steps.map(s => ({ title: s.title, instruction: s.instruction }))
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (Array.isArray(data.scripts) && data.scripts.length === exercise.steps.length)
+      return data.scripts;
+  } catch (err) {
+    console.warn('fetchSessionScripts failed:', err.message);
+  }
+  return null;
+}
+
+async function fetchClosingScript(exercise) {
+  if (!API_BASE) return null;
+  try {
+    const res = await fetch(`${API_BASE}/api/closing`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ exerciseName: exercise.name, category: exercise.category })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    return data.script || null;
+  } catch (err) {
+    console.warn('fetchClosingScript failed:', err.message);
+  }
+  return null;
+}
+
+// ─── SPEECH QUEUE ────────────────────────────────────────────────────────────
+// Prevents utterances from colliding. Each item: { text, rate }
+const speechQueue = [];
+let speechBusy    = false;
+
+function enqueueSpeech(text, rate = 0.82) {
+  if (!window.speechSynthesis || !text) return;
+  speechQueue.push({ text, rate });
+  drainSpeechQueue();
+}
+
+function drainSpeechQueue() {
+  if (speechBusy || speechQueue.length === 0) return;
+  const { text, rate } = speechQueue.shift();
+  speechBusy = true;
+
+  // Safari iOS bug workaround: cancel any stale utterance before starting
+  window.speechSynthesis.cancel();
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate  = rate;
+  u.pitch = 1.08;
+  u.volume = 1;
+  const voice = getBestVoice();
+  if (voice) u.voice = voice;
+
+  setSpeechBar('speaking');
+  u.onend = u.onerror = () => {
+    speechBusy = false;
+    if (speechQueue.length > 0) {
+      drainSpeechQueue();
+    } else {
+      setSpeechBar('idle');
+    }
+  };
+  window.speechSynthesis.speak(u);
+}
+
+function clearSpeechQueue() {
+  speechQueue.length = 0;
+  speechBusy = false;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  setSpeechBar('idle');
+}
+
+// Speak a short string immediately, flushing the queue first
+function speakImmediate(text, rate = 0.9) {
+  clearSpeechQueue();
+  enqueueSpeech(text, rate);
+}
+
+function getBestVoice() {
+  if (!window.speechSynthesis) return null;
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = ['Samantha','Karen','Moira','Fiona','Victoria','Tessa','Catherine'];
+  for (const name of preferred) {
+    const v = voices.find(v => v.name.includes(name) && v.lang.startsWith('en'));
+    if (v) return v;
+  }
+  return voices.find(v => v.lang.startsWith('en-')) || voices[0];
+}
+
+function setSpeechBar(state) {
+  const bar = document.getElementById('speech-bar');
+  const lbl = document.getElementById('speech-label');
+  if (!bar || !lbl) return;
+  bar.className = 'speech-bar ' + state;
+  lbl.textContent = state === 'speaking' ? 'Speaking...'
+    : state === 'loading'  ? 'Preparing coaching...'
+    : 'Tap 🔊 to hear coaching';
+}
+
+// Get the script for the current step (AI or fallback)
+function scriptForStep(idx) {
+  if (sessionScripts && sessionScripts[idx]) return sessionScripts[idx];
+  return currentEx?.steps[idx]?.instruction ?? '';
+}
+
+function speakCurrentManual() {
+  const text = scriptForStep(currentStepIdx);
+  if (text) { setSpeechBar('loading'); setTimeout(() => enqueueSpeech(text), 50); }
+}
+
+// ─── VIDEO MODAL ─────────────────────────────────────────────────────────────
+function openVideo(exId) {
+  const ex = findExercise(exId);
+  if (!ex) return;
+  document.getElementById('video-title').textContent = `How to: ${ex.name}`;
+  document.getElementById('video-iframe').src =
+    `https://www.youtube.com/embed/${ex.youtubeId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('video-start-btn').onclick = () => { closeVideo(); startSession(exId); };
+  document.getElementById('video-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeVideo() {
+  document.getElementById('video-modal').classList.remove('active');
+  document.getElementById('video-iframe').src = '';
+  if (!document.getElementById('session-overlay').classList.contains('active'))
+    document.body.style.overflow = '';
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function renderCard(ex, category) {
+  const diffClass = ex.difficulty === 'gentle' ? 'diff-gentle' : 'diff-moderate';
+  const diffLabel = ex.difficulty === 'gentle' ? '🌿 Gentle'   : '⚡ Moderate';
+  return `<div class="exercise-card ${category}">
+    <div class="card-header">
+      <div class="card-title-wrap">
+        <div class="exercise-emoji">${ex.emoji}</div>
+        <div class="card-title">${ex.name}</div>
+        <div class="card-subtitle">${ex.category}</div>
+      </div>
+      <span class="difficulty-badge ${diffClass}">${diffLabel}</span>
+    </div>
+    <div class="card-desc">${ex.desc}</div>
+    <div class="card-meta">
+      <span class="meta-chip">⏱ ${ex.duration} min</span>
+      <span class="meta-chip">${ex.steps.length} steps</span>
+      <span class="meta-chip">🔥 ~${ex.calories} cal</span>
+    </div>
+    <div class="card-buttons">
+      <button class="watch-btn" onclick="openVideo('${ex.id}')">▶ Watch Demo</button>
+      <button class="start-btn" onclick="startSession('${ex.id}')">▶ Start Now</button>
+    </div>
+  </div>`;
+}
+
+function init() {
+  const now = new Date();
+  document.getElementById('date-badge').textContent =
+    now.toLocaleDateString('en-NZ', { weekday:'short', month:'short', day:'numeric' });
+  const h = now.getHours();
+  document.getElementById('greeting-text').textContent =
+    h < 12 ? 'Good morning! 🌸' : h < 17 ? 'Good afternoon! 🌿' : 'Good evening! 🌙';
+
+  document.getElementById('taichi-list').innerHTML = exercises.taichi.map(e => renderCard(e,'tai-chi')).join('');
+  document.getElementById('yoga-list').innerHTML   = exercises.yoga.map(e   => renderCard(e,'yoga')).join('');
+  document.getElementById('cali-list').innerHTML   = exercises.cali.map(e   => renderCard(e,'cali')).join('');
+
+  const all  = [...exercises.taichi, ...exercises.yoga, ...exercises.cali];
+  const pick = all[now.getDay() % all.length];
+  const cat  = pick.category === 'Tai Chi' ? 'tai-chi' : pick.category === 'Yoga' ? 'yoga' : 'cali';
+  document.getElementById('suggestion-list').innerHTML = renderCard(pick, cat);
+
+  updateStats(); renderLog();
+  if (window.speechSynthesis) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+}
+
+// ─── TABS ─────────────────────────────────────────────────────────────────────
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.getElementById('tab-'     + name).classList.add('active');
+}
+
+// ─── SESSION ─────────────────────────────────────────────────────────────────
+function findExercise(id) {
+  return [...exercises.taichi, ...exercises.yoga, ...exercises.cali].find(e => e.id === id);
+}
+
+async function startSession(id) {
+  currentEx      = findExercise(id);
+  if (!currentEx) return;
+  currentStepIdx = 0;
+  paused         = false;
+  sessionStart   = Date.now();
+  sessionScripts = null;
+
+  document.getElementById('session-title').textContent = currentEx.name;
+  document.getElementById('session-overlay').classList.add('active');
+  document.getElementById('session-controls').style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  clearSpeechQueue();
+
+  buildDots();
+  renderStep();   // show step immediately with fallback text
+
+  // Fetch ALL scripts in ONE server call, then swap speech when ready
+  setSpeechBar('loading');
+  const scripts = await fetchSessionScripts(currentEx);
+  sessionScripts = scripts;  // null = use fallbacks
+
+  // Speak step 0 (may be AI or fallback)
+  enqueueSpeech(scriptForStep(0));
+}
+
+function buildDots() {
+  document.getElementById('step-progress').innerHTML =
+    currentEx.steps.map((_,i) =>
+      `<div class="step-dot${i===0?' current':''}" id="dot-${i}"></div>`
+    ).join('');
+}
+
+function updateDots() {
+  currentEx.steps.forEach((_,i) => {
+    const d = document.getElementById('dot-'+i);
+    if (d) d.className = 'step-dot'+(i<currentStepIdx?' done':i===currentStepIdx?' current':'');
+  });
+}
+
+function renderStep() {
+  clearInterval(timerInterval);
+  updateDots();
+  const step  = currentEx.steps[currentStepIdx];
+  countdown   = step.duration;
+  const isLast = currentStepIdx === currentEx.steps.length - 1;
+
+  document.getElementById('btn-next').textContent  = isLast ? '✓ Finish' : 'Next →';
+  document.getElementById('btn-pause').textContent = '⏸ Pause';
+  paused = false;
+
+  document.getElementById('session-content').innerHTML = `
+    <div class="exercise-panel">
+      <div class="exercise-big-emoji">${currentEx.emoji}</div>
+      <h3>${step.title}</h3>
+      <div class="ex-category">${currentEx.category} · Step ${currentStepIdx+1} of ${currentEx.steps.length}</div>
+      <p class="ex-instructions">${step.instruction}</p>
+      <div class="speech-bar idle" id="speech-bar">
+        <div class="speech-waves">
+          <div class="speech-wave"></div><div class="speech-wave"></div>
+          <div class="speech-wave"></div><div class="speech-wave"></div>
+          <div class="speech-wave"></div>
+        </div>
+        <span class="speech-label" id="speech-label">Tap 🔊 to hear coaching</span>
+      </div>
+      <div class="countdown-wrap">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="54"/>
+          <circle class="ring-fg" id="ring" cx="60" cy="60" r="54"
+            stroke-dasharray="${CIRC}" stroke-dashoffset="0"/>
+        </svg>
+        <div class="countdown-inner">
+          <div class="countdown-num" id="cdown">${countdown}</div>
+          <div class="countdown-lbl">seconds</div>
+        </div>
+      </div>
+    </div>`;
+
+  startCountdown(step.duration);
+}
+
+function startCountdown(total) {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (paused) return;
+    countdown--;
+    const numEl  = document.getElementById('cdown');
+    const ringEl = document.getElementById('ring');
+    if (numEl)  numEl.textContent = countdown;
+    if (ringEl) ringEl.style.strokeDashoffset = CIRC * (1 - countdown / total);
+
+    // Spoken countdown at 3-2-1 — short utterance, bypass queue
+    if (countdown > 0 && countdown <= 3) {
+      speakImmediate(String(countdown), 0.95);
+    }
+
+    if (countdown <= 0) {
+      clearInterval(timerInterval);
+      if (currentStepIdx < currentEx.steps.length - 1) {
+        const TRANSITIONS = [
+          "That's it... Let's gently move on.",
+          "Nice... take a breath, and we'll go to the next one.",
+          "Beautiful... ready for the next step?",
+          "Perfect... Let's continue.",
+          "That's wonderful... keep going, you're doing great."
+        ];
+        speakImmediate(TRANSITIONS[currentStepIdx % TRANSITIONS.length]);
+        setTimeout(nextStep, 2200);
+      } else {
+        completeSession();
+      }
+    }
+  }, 1000);
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('btn-pause').textContent = paused ? '▶ Resume' : '⏸ Pause';
+  if (paused) clearSpeechQueue();
+}
+
+function nextStep() {
+  if (currentStepIdx < currentEx.steps.length - 1) {
+    currentStepIdx++;
+    renderStep();
+    // Scripts already fetched — just enqueue
+    enqueueSpeech(scriptForStep(currentStepIdx));
+  } else {
+    completeSession();
+  }
+}
+
+async function completeSession() {
+  clearInterval(timerInterval);
+  clearSpeechQueue();
+  const minutes = Math.round((Date.now() - sessionStart) / 60000) || currentEx.duration;
+
+  activityLog.unshift({
+    id: Date.now(), exerciseName: currentEx.name, emoji: currentEx.emoji,
+    category: currentEx.category, date: new Date().toISOString(), minutes
+  });
+  localStorage.setItem('mb_log', JSON.stringify(activityLog));
+  updateStats();
+
+  document.getElementById('session-content').innerHTML = `
+    <div class="complete-panel">
+      <div class="complete-icon">🌺</div>
+      <h3>You Did It!</h3>
+      <p>Wonderful job completing ${currentEx.name}. Every session is a beautiful gift to your health.</p>
+      <div class="complete-stats">
+        <div class="c-stat"><div class="c-val">${minutes}</div><div class="c-lbl">Minutes</div></div>
+        <div class="c-stat"><div class="c-val">${currentEx.steps.length}</div><div class="c-lbl">Steps</div></div>
+        <div class="c-stat"><div class="c-val">~${currentEx.calories}</div><div class="c-lbl">Calories</div></div>
+      </div>
+      <button class="done-btn" onclick="closeSession()">Close Session</button>
+    </div>`;
+  document.getElementById('session-controls').style.display = 'none';
+
+  // Fetch closing script from server (one call) or use fallback
+  const closing = await fetchClosingScript(currentEx)
+    || `Oh, well done... you've just completed ${currentEx.name}, and you should feel really proud of yourself. Every movement you make is an investment in your health and independence. Come back tomorrow... your body will thank you.`;
+  enqueueSpeech(closing, 0.80);
+}
+
+function closeSession() {
+  clearInterval(timerInterval);
+  clearSpeechQueue();
+  document.getElementById('session-overlay').classList.remove('active');
+  document.getElementById('session-controls').style.display = 'flex';
+  document.body.style.overflow = '';
+  currentEx = null; sessionScripts = null;
+  renderLog();
+}
+
+// ─── STATS & LOG ─────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-sessions').textContent = activityLog.length;
+  document.getElementById('stat-minutes').textContent  = activityLog.reduce((a,b)=>a+(b.minutes||0),0);
+  const weekAgo = new Date(Date.now() - 7*86400000);
+  document.getElementById('stat-week').textContent = activityLog.filter(l=>new Date(l.date)>=weekAgo).length;
+  let streak = 0, d = new Date(); d.setHours(0,0,0,0);
+  while (activityLog.some(l=>new Date(l.date).toDateString()===d.toDateString())) { streak++; d.setDate(d.getDate()-1); }
+  document.getElementById('stat-streak').textContent = streak;
+}
+
+function renderLog() {
+  const el = document.getElementById('log-content');
+  if (!activityLog.length) {
+    el.innerHTML = `<div class="log-empty"><div class="log-empty-icon">🌱</div><p>Your activity log is empty. Complete your first exercise and it will appear here!</p></div>`;
+    return;
+  }
+  const fmt = d => new Date(d).toLocaleString('en-NZ',{weekday:'short',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  el.innerHTML = '<div class="log-list">' + activityLog.slice(0,30).map(l=>`
+    <div class="log-item">
+      <div class="log-icon">${l.emoji||'🌿'}</div>
+      <div class="log-info"><div class="log-name">${l.exerciseName}</div><div class="log-date">${fmt(l.date)}</div></div>
+      <div class="log-dur">${l.minutes} min</div>
+    </div>`).join('') + '</div>';
+}
+
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
